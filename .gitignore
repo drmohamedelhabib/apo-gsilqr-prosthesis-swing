@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pkl
+*.aux
+*.log
+.DS_Store
