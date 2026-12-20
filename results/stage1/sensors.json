@@ -1,0 +1,8 @@
+{
+  "angle_err_rms_deg": 0.011835683518906464,
+  "vel_err_rms_deg_s": 6.934777030796371,
+  "vel_err_rms_deg_s_hip": 2.828853774688094,
+  "vel_err_rms_deg_s_knee": 9.390412730820449,
+  "vel_delay_ms": 6.0,
+  "vel_noise_std_deg_s": 0.7765997725990759
+}
