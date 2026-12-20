@@ -71,6 +71,10 @@ All random numbers come from fixed seeds. Re-running the scripts reproduces the 
 exactly on the tested software versions. The step-by-step protocol, with the expected outputs
 and checks, is [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
+The per-trial outcomes are stored compressed, as `results/stage3/test_metrics.json.gz`, because
+of their size. `gunzip -k` restores `test_metrics.json`, which `scripts/s3_evaluate.py` also
+regenerates exactly (see [`results/stage3/README.md`](results/stage3/README.md)).
+
 ### Scripts, in order
 
 | Script | Purpose | Main outputs |
