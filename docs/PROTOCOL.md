@@ -213,6 +213,13 @@ python3 -I scripts/s3_evaluate.py
 Outputs: `results/stage3/test_conditions.json`, `test_metrics.json`, `test_subgroups.json` and
 `example_*.json`.
 
+The repository stores `test_metrics.json` compressed as `test_metrics.json.gz`. To use the stored
+file without running this step, restore it with:
+
+```
+gunzip -k results/stage3/test_metrics.json.gz
+```
+
 What it simulates:
 
 - 5 scenario types × 250 trials;
@@ -271,6 +278,9 @@ diff -r --brief <copy>/data <original>/data
 
 On the tested software versions, all data, result and table files are identical. The figure PDFs
 differ only in their embedded creation dates and render identically.
+
+`test_metrics.json` is stored compressed, so compare the regenerated file with the decompressed
+one (SHA-256 `70c2510b…`, see `results/stage3/README.md`).
 
 ### Shortcut
 
