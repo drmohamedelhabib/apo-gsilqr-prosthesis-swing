@@ -1,0 +1,13 @@
+Data, results and figures of this repository (the folders data/, results/ and figures/)
+Copyright (c) 2026 Alsharef Mohammad, Mohamed O. Elhabib and Ayman A. Aly
+
+Licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).
+You may share and adapt the material for any purpose, provided that you give appropriate
+credit, provide a link to the licence and indicate if changes were made.
+Licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The digitized reference curves in data/raw/ were obtained by digitizing the published
+normal-walking curves of Bazargan-Lari, Y., Eghtesad, M., Khoogar, A.R. and Mohammad-Zadeh, A.
+(2015), Transactions of the Canadian Society for Mechanical Engineering 39(2), 201-219,
+https://doi.org/10.1139/tcsme-2015-0015, which are based on Ounpuu, S. (1994), Clinics in Sports
+Medicine 13(4), 843-863. Please cite these sources when reusing the digitized data.
