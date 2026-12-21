@@ -47,5 +47,8 @@ $PY scripts/s3_tables.py
 step "Tables and numbers of stages 1 and 2"
 $PY scripts/s4_tables.py
 
+step "Stage 4: design checks of the tuned controllers and additional figures"
+$PY scripts/s4_figures.py
+
 step "Done. Checksums of the frozen files (compare with docs/ANALYSIS_PLAN.md):"
 sha256sum results/stage2/final_params.json scripts/s3_evaluate.py scripts/s3_stats.py

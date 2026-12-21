@@ -3,9 +3,8 @@
 Code, data and results of the simulation study
 
 > Mohammad, A., Elhabib, M. O., and Aly, A. A. *Artificial Protozoa Optimizer-Tuned Contact-Aware
-> Gain-Scheduled Integral LQR for Swing-Phase Control of a Powered Hip–Knee Prosthesis: A
-> Reproducible Simulation Benchmark under Foot–Ground Contact and Disturbances.* Submitted to the
-> Journal of Disability Research.
+> Gain-Scheduled Integral LQR for Swing-Phase Control of a Powered Hip–Knee Prosthesis under
+> Foot–Ground Contact and Disturbances.* Submitted to the Journal of Disability Research.
 
 The repository contains everything needed to reproduce every number, table and figure of the
 paper:
@@ -93,29 +92,41 @@ regenerates exactly (see [`results/stage3/README.md`](results/stage3/README.md))
 | `scripts/s3_figures.py` | Figures of the test results | `figures/stage3/` |
 | `scripts/s3_tables.py` | Tables and macros of the test results, full CSV summary | `results/stage3/tables/`, `results/stage3/test_summary.csv` |
 | `scripts/s4_tables.py` | Tables and macros of stages 1 and 2 | `results/tables/` |
+| `scripts/s4_figures.py` | Design checks of the tuned LQR controllers (closed-loop poles, frozen scheduling), gain table, additional figures | `results/stage4_design_checks.json`, `results/tables/rows_gains.tex`, `results/tables/numbers_design.tex`, `figures/stage4/` |
 
 ### Where each figure and table of the paper comes from
 
 | Paper | Source |
 |---|---|
-| Figure 3 (reference) | `figures/stage1/figS1_reference.pdf` |
+| Figure 2 (reference) | `figures/stage1/figS1_reference.pdf` |
 | Figure 4 (swing geometry) | `figures/stage1/figS2_swing_geometry.pdf` |
-| Figure 6 (tuning) | `figures/stage2/figS5_tuning.pdf` |
-| Figure 7 (primary outcome) | `figures/stage3/fig_primary.pdf` |
-| Figure 8 (contact subgroup) | `figures/stage3/fig_contact.pdf` |
-| Figure 9 (ablation) | `figures/stage3/fig_ablation.pdf` |
-| Figure 10 (representative trials) | `figures/stage3/fig_examples.pdf` |
+| Figure 5 (uneven-ground scenario) | `figures/stage4/fig_scenarios.pdf` |
+| Figure 7 (scheduling of GS-I-LQR) | `figures/stage4/fig_scheduling.pdf` |
+| Figure 8 (tuning) | `figures/stage2/figS5_tuning.pdf` |
+| Figure 9 (closed-loop poles and gains) | `figures/stage4/fig_tuned_gains.pdf` |
+| Figure 10 (primary outcome) | `figures/stage3/fig_primary.pdf` |
+| Figure 11 (paired differences of the primary outcome) | `figures/stage4/fig_forest.pdf` |
+| Figure 12 (contact subgroup) | `figures/stage3/fig_contact.pdf` |
+| Figure 13 (contact impulse and contact response) | `figures/stage4/fig_contact_trial.pdf` |
+| Figure 14 (effort and heel placement without contact) | `figures/stage4/fig_secondary.pdf` |
+| Figure 15 (ablation) | `figures/stage3/fig_ablation.pdf` |
+| Figure 16 (representative trials) | `figures/stage3/fig_examples.pdf` |
 | Supplementary Figures S1–S3 | `figures/stage1/figS3_nominal_torque_speed.pdf`, `figures/stage1/figS4_verification.pdf`, `figures/stage2/figS6_training_catch.pdf` |
 | Tables 2 and 5, Supplementary Tables S1–S8 | `results/tables/` (written by `scripts/s4_tables.py`) |
-| Tables 6–11 | `results/stage3/tables/` (written by `scripts/s3_tables.py`) |
+| Table 6 (state-feedback gains) | `results/tables/rows_gains.tex` (written by `scripts/s4_figures.py`) |
+| Tables 7–12 | `results/stage3/tables/` (written by `scripts/s3_tables.py`) |
 
-Figures 1, 2 and 5 are schematic diagrams drawn in LaTeX for the manuscript.
+Figures 1, 3 and 6 are schematic diagrams drawn in LaTeX for the manuscript. The design checks
+reported with Figures 7, 9 and 13 (closed-loop poles, frozen-scheduling stability, contact
+response in one trial, effect of load-cell noise on the contact signal) are stored in
+`results/stage4_design_checks.json`.
 
 ## Repository layout
 
 ```
 src/gsilqr/     model, sensors, scenarios, simulator, controllers, LQR design, APO, tuning set-up
-scripts/        stage 1 (reference, verification), stage 2 (tuning), stage 3 (evaluation, statistics)
+scripts/        stage 1 (reference, verification), stage 2 (tuning), stage 3 (evaluation, statistics),
+                stage 4 (tables, design checks and additional figures)
 data/raw/       digitized reference curves: time (s), angle (rad); the knee file is the shank angle
 data/processed/ fitted reference (Fourier coefficients) and the sampled swing trajectory
 results/        all results, by stage; results/stage2_v1 holds the parameters of the first design

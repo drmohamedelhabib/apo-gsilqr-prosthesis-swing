@@ -2,10 +2,10 @@ cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper and this repository."
 title: "APO-tuned contact-aware gain-scheduled integral LQR for swing-phase control of a powered hip-knee prosthesis: code, data and results"
 type: software
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-12-21
 license: MIT
-repository-code: "https://github.com/hmood96/apo-gsilqr-prosthesis-swing"
+repository-code: "https://github.com/drmohamedelhabib/apo-gsilqr-prosthesis-swing"
 keywords:
   - powered prosthesis
   - hip disarticulation
@@ -33,7 +33,7 @@ authors:
     affiliation: "Department of Mechanical Engineering, College of Engineering, Taif University, Taif 21944, Saudi Arabia; King Salman Center for Disability Research, Riyadh 11614, Saudi Arabia"
 preferred-citation:
   type: article
-  title: "Artificial Protozoa Optimizer-Tuned Contact-Aware Gain-Scheduled Integral LQR for Swing-Phase Control of a Powered Hip-Knee Prosthesis: A Reproducible Simulation Benchmark under Foot-Ground Contact and Disturbances"
+  title: "Artificial Protozoa Optimizer-Tuned Contact-Aware Gain-Scheduled Integral LQR for Swing-Phase Control of a Powered Hip-Knee Prosthesis under Foot-Ground Contact and Disturbances"
   status: submitted
   journal: "Journal of Disability Research"
   authors:
