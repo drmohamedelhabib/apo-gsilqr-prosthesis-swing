@@ -9,6 +9,7 @@ This protocol regenerates every result of the study from the digitized input dat
 - the tuning of the four controllers with the Artificial Protozoa Optimizer (APO);
 - the evaluation on 1,250 test trials;
 - the pre-specified statistical analysis;
+- the design checks of the tuned controllers;
 - all figures and tables.
 
 At each step it gives the expected output and a check.
@@ -38,7 +39,7 @@ published curves of Bazargan-Lari et al. (2015), which are based on Ounpuu (1994
 | `data/raw/hip_digitized.csv` | 125 points: time (s), hip angle (rad) |
 | `data/raw/knee_digitized.csv` | 132 points: time (s), shank angle from the vertical (rad) |
 
-**Code.** This repository: <https://github.com/hmood96/apo-gsilqr-prosthesis-swing>.
+**Code.** This repository: <https://github.com/drmohamedelhabib/apo-gsilqr-prosthesis-swing>.
 
 ## Before you start
 
@@ -53,7 +54,7 @@ published curves of Bazargan-Lari et al. (2015), which are based on Ounpuu (1994
    packages.
 
 **Overwriting.** Every script overwrites its stored outputs. To compare a fresh run with the
-stored results, work in a copy of the repository and compare the two folders afterwards (step 15).
+stored results, work in a copy of the repository and compare the two folders afterwards (step 16).
 
 ## Procedure
 
@@ -268,7 +269,33 @@ python3 -I scripts/s4_tables.py
 
 Output: `results/tables/`.
 
-**Step 15. Compare with the stored results.** If you worked in a copy, compare it with the
+**Step 15. Design checks and additional figures** (about 15 s).
+
+```
+python3 -I scripts/s4_figures.py
+```
+
+This step needs `results/stage3/test_metrics.json` (written by step 10, or restored with
+`gunzip -k`).
+
+Outputs:
+
+- `results/stage4_design_checks.json`;
+- `results/tables/rows_gains.tex` and `results/tables/numbers_design.tex`;
+- `figures/stage4/` (uneven-ground scenario, scheduling, closed-loop poles and gains, paired
+  differences, contact response, effort and heel placement).
+
+Checks:
+
+- closed-loop poles of the three design models between 15 and 48 rad/s, damping ratio at least
+  0.49;
+- with the scheduling variable frozen, every closed-loop eigenvalue at 81 poses of the swing and
+  21 values of the scheduling variable has a real part of at most −6.7 s⁻¹;
+- the re-simulated representative contact trial (trial 54) equals the stored one;
+- the re-simulated GS-I-LQR test trials equal the stored ones; without contact, load-cell noise
+  raises the contact signal to at most 0.012.
+
+**Step 16. Compare with the stored results.** If you worked in a copy, compare it with the
 original repository:
 
 ```
@@ -284,7 +311,7 @@ one (SHA-256 `70c2510b…`, see `results/stage3/README.md`).
 
 ### Shortcut
 
-`bash run_all.sh` runs steps 1–7 and 9–14 in about 2–3 minutes on two cores.
+`bash run_all.sh` runs steps 1–7 and 9–15 in about 2–3 minutes on two cores.
 `bash run_all.sh --tune` includes step 8.
 
 ## Notes
