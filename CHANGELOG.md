@@ -2,7 +2,8 @@
 
 ## 1.2.0 (24 December 2026)
 
-No result has changed. This version closes gaps that a complete rebuild from the raw data revealed.
+No result has changed. This version closes gaps that appeared when the analysis was rebuilt from the raw
+data and the stored tuning results.
 
 - `run_all.sh` creates the output folders and fixes the OpenBLAS settings, on which the last digits of
   the results depend.
