@@ -43,6 +43,7 @@ from gsilqr.tuning import (nominal_params, design_points, toe_bump_range,     # 
 
 plt.rcParams.update({
     "pgf.texsystem": "pdflatex", "pgf.rcfonts": False,
+    "figure.dpi": 200,   # curves are simplified at this resolution, so it affects the drawn points
     "pgf.preamble": r"\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath}",
     "font.family": "serif", "font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8,
     "ytick.labelsize": 8, "legend.fontsize": 7.5, "axes.linewidth": 0.6,
