@@ -54,14 +54,14 @@ No other software is needed.
 Run every script from the repository root.
 
 **Main results.** `run_all.sh` regenerates the reference, the verification, the evaluation on the
-test sets, the statistics, the figures and the tables in about 3 minutes. It starts from the stored
+test sets, the statistics, the figures and the tables in 3 to 4 minutes. It starts from the stored
 tuning results in `results/stage2/`:
 
 ```
 bash run_all.sh
 ```
 
-**Tuning.** Tuning is the expensive step, about one hour per controller (20 runs × 5,050 evaluations
+**Tuning.** Tuning is the expensive step, 1 to 1.6 hours per controller (20 runs × 5,050 evaluations
 × 24 training simulations). To repeat it before the evaluation, run:
 
 ```
@@ -78,10 +78,10 @@ python3 -I scripts/compare_results.py <original> <copy>
 
 **What to expect.** All random numbers come from fixed seeds. On the tested software versions, with the
 numerical settings that `run_all.sh` applies (OpenBLAS kernels for AVX2, one thread), the regenerated
-data, result and table files are identical to the stored ones. Other settings, processors or library
-versions change the last digits of some results. The step-by-step protocol, with the expected outputs
-and checks, is [`docs/PROTOCOL.md`](docs/PROTOCOL.md); it also gives the settings for running the
-scripts one by one.
+data, result and table files are identical to the stored ones, and the 80 repeated tuning runs return the
+stored parameters and fitness histories exactly. Other settings, processors or library versions change
+the last digits of some results. The step-by-step protocol, with the expected outputs and checks, is
+[`docs/PROTOCOL.md`](docs/PROTOCOL.md); it also gives the settings for running the scripts one by one.
 
 The per-trial outcomes are stored compressed, as `results/stage3/test_metrics.json.gz`, because
 of their size. `gunzip -k` restores `test_metrics.json`, which `scripts/s3_evaluate.py` also

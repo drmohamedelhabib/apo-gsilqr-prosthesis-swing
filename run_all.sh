@@ -4,7 +4,7 @@
 #   bash run_all.sh          stage 1, stage-2 checks and analysis (with the stored tuning),
 #                            stage-3 evaluation, statistics, figures and tables
 #   bash run_all.sh --tune   additionally repeats the APO tuning of the four controllers
-#                            (about one hour per controller on a two-core machine)
+#                            (1 to 1.6 hours per controller on a two-core machine)
 #
 # The figure scripts need pdflatex (Matplotlib pgf backend). All random numbers come from
 # fixed seeds; the outputs overwrite the stored results.

@@ -18,8 +18,14 @@ data and the stored tuning results.
   effect of the job size on the tuning.
 - Figure of the representative trials: hip and knee angles added; the last, unfilled sample of the
   records is no longer drawn.
+- The figure scripts set the resolution at which Matplotlib simplifies curves (`figure.dpi`). Before, the
+  drawn points depended on the default of the installation.
 - Figure and table numbers in the README follow the revised manuscript.
 - Typing error corrected in the parameter table (`results/tables/rows_params.tex`).
+- The complete tuning was repeated: all 80 runs returned the stored parameters and fitness histories
+  exactly (`docs/PROTOCOL.md`, step 16).
+- Walking speed printed with three decimals (0.846 m/s) in `results/tables/numbers_stage1.tex`; the
+  simulations always used the unrounded value.
 
 ## 1.1.0 (21 December 2026)
 
