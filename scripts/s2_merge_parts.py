@@ -1,7 +1,8 @@
 """Merge the parts of a tuning job that was split by runs (s2_tune.py <controller> <opt> a:b).
 
 Usage: python3 -I scripts/s2_merge_parts.py <controller> <optimizer> a:b c:d ...
-The runs are independent (one seed each), so the merged file equals a single 20-run job.
+The runs are independent (one seed each). The merged file equals a single 20-run job up to the
+rounding of the fitness, which depends on the number of runs per job (docs/PROTOCOL.md, step 8).
 """
 import json
 import sys

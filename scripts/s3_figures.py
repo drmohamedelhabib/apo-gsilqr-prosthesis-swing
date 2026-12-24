@@ -128,21 +128,27 @@ plt.close(fig)
 # ---------------------------------------------------------------- representative trials
 ex = {k: json.load(open(RES / f"example_{k}.json")) for k in ("nominal", "terrain")}
 REF = Reference.from_json(ROOT / "data/processed/reference.json")
-fig, axs = plt.subplots(5, 2, figsize=(6.6, 7.2), sharex="col")
+fig, axs = plt.subplots(7, 2, figsize=(6.6, 9.6), sharex="col")
 D = np.degrees
 for c, kind in enumerate(("nominal", "terrain")):
     E = ex[kind]
     dur = E["condition"]["time_scale"] * REF.duration
     for k in ORDER:
         r = {kk: np.array(vv) for kk, vv in E["records"][k].items()}
-        n = min(int(round(dur / 1e-3)) + 1, len(r["fn"]))
+        n = min(int(round(dur / 1e-3)) + 1, len(r["fn"]) - 1)   # the last record slot is not filled
         t = np.arange(n) * 1e-3
         kw = dict(color=COL[k], ls=LS[k], lw=0.9)
-        axs[0, c].plot(t, D(r["q"][:n, 0] - r["qr"][:n, 0]), label=k, **kw)
-        axs[1, c].plot(t, D(r["q"][:n, 1] - r["qr"][:n, 1]), **kw)
-        axs[2, c].plot(t, r["tau"][:n, 0], **kw)
-        axs[3, c].plot(t, r["tau"][:n, 1], **kw)
-        axs[4, c].plot(t, r["fn"][:n], **kw)
+        if k == ORDER[0]:                         # reference trajectory (the same for every controller)
+            for j in (0, 1):
+                axs[j, c].plot(t, D(r["qr"][:n, j]), color="black", lw=2.2, alpha=0.35, label="Reference",
+                               solid_capstyle="butt")
+        axs[0, c].plot(t, D(r["q"][:n, 0]), label=k, **kw)
+        axs[1, c].plot(t, D(r["q"][:n, 1]), **kw)
+        axs[2, c].plot(t, D(r["q"][:n, 0] - r["qr"][:n, 0]), **kw)
+        axs[3, c].plot(t, D(r["q"][:n, 1] - r["qr"][:n, 1]), **kw)
+        axs[4, c].plot(t, r["tau"][:n, 0], **kw)
+        axs[5, c].plot(t, r["tau"][:n, 1], **kw)
+        axs[6, c].plot(t, r["fn"][:n], **kw)
     fn = np.array(E["records"]["GS-I-LQR"]["fn"])[:n]
     on = np.flatnonzero(fn > 1)
     for ax in axs[:, c]:
@@ -153,16 +159,17 @@ for c, kind in enumerate(("nominal", "terrain")):
 cnd = ex["terrain"]["condition"]
 axs[0, 0].set_title(f"Nominal (trial {ex['nominal']['trial']})", fontsize=8)
 axs[0, 1].set_title(f"Uneven ground (trial {ex['terrain']['trial']}): bump {100*cnd['bump_h']:.1f} cm", fontsize=8)
-for ax, lab in zip(axs[:4, 0], ("Hip error (deg)", "Knee error (deg)", r"Hip torque (N$\cdot$m)", r"Knee torque (N$\cdot$m)")):
+for ax, lab in zip(axs[:6, 0], ("Hip angle (deg)", "Knee angle (deg)", "Hip error (deg)", "Knee error (deg)",
+                               r"Hip torque (N$\cdot$m)", r"Knee torque (N$\cdot$m)")):
     ax.set_ylabel(lab)
-axs[4, 0].set_visible(False)                      # no contact in the nominal trial
-axs[3, 0].tick_params(labelbottom=True)
-axs[3, 0].set_xlabel("Time after toe-off (s)")
-axs[4, 1].set_ylabel("Normal contact force (N)")
+axs[6, 0].set_visible(False)                      # no contact in the nominal trial
+axs[5, 0].tick_params(labelbottom=True)
+axs[5, 0].set_xlabel("Time after toe-off (s)")
+axs[6, 1].set_ylabel("Normal contact force (N)")
 h, l = axs[0, 1].get_legend_handles_labels()
-fig.legend(h, l, loc="upper center", ncol=4, frameon=False, handlelength=2.6, bbox_to_anchor=(0.5, 1.0))
+fig.legend(h, l, loc="upper center", ncol=5, frameon=False, handlelength=2.6, bbox_to_anchor=(0.5, 1.0))
 fig.align_ylabels(axs[:, 0])
-fig.tight_layout(pad=0.3, h_pad=0.4, w_pad=0.8, rect=(0, 0, 1, 0.965))
+fig.tight_layout(pad=0.3, h_pad=0.4, w_pad=0.8, rect=(0, 0, 1, 0.972))
 fig.savefig(FIG / "fig_examples.pdf")
 plt.close(fig)
 print("figures written")

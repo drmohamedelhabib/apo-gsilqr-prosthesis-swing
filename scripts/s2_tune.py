@@ -6,9 +6,11 @@ scripts/s2_redesign_prototypes.py, are in results/stage2_v1.
 
 Usage: python3 -I scripts/s2_tune.py <controller> apo [first:last]
        controller in {PID, CTC-PID, I-LQR, GS-I-LQR}
-       first:last (optional) runs only the runs first..last-1 (to share one job between two cores;
-       the runs are independent, each with its own seed, so the parts are merged without change
-       by scripts/s2_merge_parts.py)
+       first:last (optional) runs only the runs first..last-1 (to share one job between two cores);
+       scripts/s2_merge_parts.py merges the parts. The runs are independent, each with its own
+       seed, but the number of runs per job affects the rounding of the fitness. Exact repetition
+       of the stored results needs the job sizes of the study (docs/PROTOCOL.md, step 8).
+A job whose result file already exists is skipped; run_all.sh --tune moves the stored files aside.
 """
 import json
 import os

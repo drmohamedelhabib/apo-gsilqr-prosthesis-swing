@@ -100,7 +100,7 @@ SYM = {"M, H": "$M$, $H$", "L_1, L_2": "$L_1$, $L_2$", "m_1, m_2": "$m_1$, $m_2$
 prow = []
 for sym, desc, val, unit in g["params"]:
     unit = unit.replace("kg m^2", r"kg$\cdot$m$^2$").replace("deg", r"\textdegree")
-    desc = desc.replace("COM", "centre of mass").replace("COMs", "centres of mass")
+    desc = desc.replace("COMs", "centres of mass").replace("COM", "centre of mass")
     prow.append(rf"{SYM[sym]} & {desc} & {val.replace(' deg', r'\textdegree')} & {unit} \\")
 (OUT / "rows_params.tex").write_text("\n".join(prow) + "\n")
 

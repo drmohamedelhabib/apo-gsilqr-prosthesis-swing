@@ -96,6 +96,7 @@ for k in ORDER:
 
 # ------------------------------------------------------------------ training-set check of the tuned controllers
 conds = training_conditions(ref, P)
+save_json([c.as_dict() for c in conds], RES / "training_conditions.json")
 nc = len(conds)
 cs = ConditionSet(conds, ref, P, nom)
 kinds = np.array([c.kind for c in conds])
