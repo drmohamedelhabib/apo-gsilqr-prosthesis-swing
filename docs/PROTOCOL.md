@@ -31,8 +31,9 @@ with two cores of an Intel Xeon processor at 2.1 GHz, 8 GB of memory and no GPU.
 
 LaTeX is needed only for the figures (Matplotlib `pgf` backend).
 
-**Input data.** Normal-walking hip and shank angles, digitized with PlotDigitizer from the
-published curves of Bazargan-Lari et al. (2015), which are based on Ounpuu (1994).
+**Input data.** Normal-walking hip and shank angles, digitized with
+[PlotDigitizer](https://plotdigitizer.com) from the published curves of Bazargan-Lari et al. (2015),
+which are based on Ounpuu (1994).
 
 | File | Content |
 |---|---|

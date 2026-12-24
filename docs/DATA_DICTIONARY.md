@@ -16,8 +16,9 @@ velocities in rad/s unless a field name or this file says otherwise.
 
 ## Input data (`data/raw/`)
 
-Two CSV files without a header, digitized with PlotDigitizer from the published curves of
-Bazargan-Lari et al. (2015), which are based on Ounpuu (1994).
+Two CSV files without a header, digitized with
+[PlotDigitizer](https://plotdigitizer.com) from the published curves of Bazargan-Lari et al. (2015),
+which are based on Ounpuu (1994).
 
 | File | Column 1 | Column 2 |
 |---|---|---|
