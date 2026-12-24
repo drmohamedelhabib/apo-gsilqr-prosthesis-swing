@@ -67,7 +67,7 @@ N = {
     "ResHipU": f"{f['resid_rms_deg_unconstrained'][0]:.2f}", "ResKneeU": f"{f['resid_rms_deg_unconstrained'][1]:.2f}",
     "KneeMinU": f"{f['knee_min_unconstrained_deg']:.1f}", "KneeChange": f"{f['knee_max_change_deg']:.1f}",
     "CVsixHip": f"{f['cv_rmse_deg']['6'][0]:.2f}", "CVsixKnee": f"{f['cv_rmse_deg']['6'][1]:.2f}",
-    "Cadence": f"{g['cadence']:.0f}", "Vwalk": f"{g['v_walk']:.2f}", "Stride": f"{g['stride']:.2f}",
+    "Cadence": f"{g['cadence']:.0f}", "Vwalk": f"{g['v_walk']:.3f}", "Stride": f"{g['stride']:.2f}",
     "HipHeight": f"{g['hip_height']:.3f}", "HeelAbove": f"{g['heel_above_toe_untilted_cm']:.1f}",
     "MTC": f"{g['mtc_cm']:.2f}", "MTCpct": f"{g['mtc_pct']:.0f}", "SlipTO": f"{g['slip_toe_off']:.2f}",
     "TauHip": f"{g['tau_peak_swing'][0]:.1f}", "TauKnee": f"{g['tau_peak_swing'][1]:.1f}",
