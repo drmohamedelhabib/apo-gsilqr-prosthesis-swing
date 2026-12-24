@@ -175,7 +175,7 @@ Output: `results/stage2_gs_v2_checks.json`.
 Check: with equal node gains and the contact response switched off, GS-I-LQR reproduces I-LQR
 (largest metric difference about 3 × 10⁻¹¹).
 
-**Step 8 (optional; about one hour per controller). Tune the controllers with APO.**
+**Step 8 (optional; 1 to 1.6 hours per controller). Tune the controllers with APO.**
 
 `s2_tune.py` skips a job whose result file already exists. To repeat the tuning, first move the
 stored files aside (`bash run_all.sh --tune` does this by itself):
@@ -345,8 +345,9 @@ What to expect:
 
 | Run | Result of the comparison |
 |---|---|
-| `run_all.sh` on the software versions above, in a copy that holds only the code, the raw data and the stored tuning results | all data, result and table files identical |
-| the same on a processor without AVX-512 instructions (emulated by switching them off in NumPy) | all tables identical; test results equal to within 2 parts in 10¹⁰ |
+| `run_all.sh` in a new Python environment with the packages of `requirements.txt`, in a copy that holds only the code, the raw data and the stored tuning results | all data, result and table files identical |
+| the tuning jobs of step 8, run two at a time (80 runs, 9.7 million simulations), followed by the other steps | every tuning run returns the stored parameters and the stored fitness history exactly; only the recorded computing times differ |
+| `run_all.sh` on a processor without AVX-512 instructions (emulated by switching them off in NumPy) | all tables identical; test results equal to within 2 parts in 10¹⁰ |
 | scripts run without the two OpenBLAS settings | one printed digit changes: the upper confidence limit of the difference GS-I-LQR − I-LQR in the impact scenario is −0.000813° instead of −0.000814° |
 
 The figure PDFs differ only in their embedded creation dates and render identically.
@@ -354,7 +355,7 @@ The figure PDFs differ only in their embedded creation dates and render identica
 ### Shortcut
 
 `bash run_all.sh` runs steps 1–7 and 9–15 in about 3 minutes on two cores.
-`bash run_all.sh --tune` includes step 8 and takes about four hours.
+`bash run_all.sh --tune` includes step 8 and takes four to six hours.
 
 ## Notes
 
