@@ -354,7 +354,7 @@ The figure PDFs differ only in their embedded creation dates and render identica
 
 ### Shortcut
 
-`bash run_all.sh` runs steps 1–7 and 9–15 in about 3 minutes on two cores.
+`bash run_all.sh` runs steps 1–7 and 9–15 in 3 to 4 minutes on two cores.
 `bash run_all.sh --tune` includes step 8 and takes four to six hours.
 
 ## Notes
