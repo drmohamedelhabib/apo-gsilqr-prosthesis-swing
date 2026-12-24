@@ -7,9 +7,15 @@
 #                            (about one hour per controller on a two-core machine)
 #
 # The figure scripts need pdflatex (Matplotlib pgf backend). All random numbers come from
-# fixed seeds; the outputs overwrite the stored results with identical values.
+# fixed seeds; the outputs overwrite the stored results.
 set -euo pipefail
 cd "$(dirname "$0")"
+
+# Numerical settings. The last digits of the results depend on the linear-algebra kernels that
+# OpenBLAS selects for the processor and on its number of threads. The stored results were computed
+# with the settings below (see "Numerical settings" in docs/PROTOCOL.md).
+export OPENBLAS_CORETYPE="${OPENBLAS_CORETYPE:-Haswell}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
 
 PY="python3 -I"
 TUNE=0
@@ -17,9 +23,13 @@ if [[ "${1:-}" == "--tune" ]]; then TUNE=1; fi
 
 step() { echo; echo "=== $*"; }
 
-step "Stage 1: reference, swing geometry, verification, figures"
+mkdir -p data/processed results/stage1 results/stage2 results/stage3/tables results/tables \
+         figures/stage1 figures/stage2 figures/stage3 figures/stage4
+
+step "Stage 1: reference, swing geometry, verification, sensor check, figures"
 $PY scripts/s1_reference_geometry.py
 $PY scripts/s1_verify.py
+$PY scripts/s1_sensors.py
 $PY scripts/s1_figures.py
 
 step "Stage 2: optimizer check, contact rate, design comparison on the training set"
@@ -30,7 +40,17 @@ $PY scripts/s2_check_gs_v2.py
 
 if [[ $TUNE -eq 1 ]]; then
     step "Stage 2: APO tuning (20 seeded runs per controller)"
-    for c in PID CTC-PID I-LQR GS-I-LQR; do
+    # s2_tune.py skips a job whose result file exists, so the stored results are moved aside first.
+    # After an interruption, the same command resumes the tuning from its checkpoints.
+    if [[ ! -d results/stage2/stored_tuning ]]; then
+        mkdir results/stage2/stored_tuning
+        mv results/stage2/tuned_*_apo*.json results/stage2/stored_tuning/
+    fi
+    # The batch size affects the rounding, so the jobs are split as in the study (PID in two halves).
+    $PY scripts/s2_tune.py PID apo 0:10
+    $PY scripts/s2_tune.py PID apo 10:20
+    $PY scripts/s2_merge_parts.py PID apo 0:10 10:20
+    for c in CTC-PID I-LQR GS-I-LQR; do
         $PY scripts/s2_tune.py "$c" apo
     done
 fi

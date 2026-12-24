@@ -17,7 +17,9 @@ paper:
   - the contact-aware gain-scheduled integral LQR (GS-I-LQR);
 - a Python implementation of the Artificial Protozoa Optimizer (APO);
 - the training and test conditions, the tuning, the evaluation and the statistical analysis;
-- the digitized input data and all results.
+- the digitized input data and all results;
+- a [step-by-step protocol](docs/PROTOCOL.md), the [analysis plan](docs/ANALYSIS_PLAN.md) and a
+  [data dictionary](docs/DATA_DICTIONARY.md) that describes every file and field.
 
 ## Overview of the study
 
@@ -52,23 +54,34 @@ No other software is needed.
 Run every script from the repository root.
 
 **Main results.** `run_all.sh` regenerates the reference, the verification, the evaluation on the
-test sets, the statistics, the figures and the tables. It uses the tuned parameters stored in
-`results/stage2/final_params.json`:
+test sets, the statistics, the figures and the tables in about 3 minutes. It starts from the stored
+tuning results in `results/stage2/`:
 
 ```
 bash run_all.sh
 ```
 
-**Tuning.** Tuning is the expensive step, about one hour per controller on a two-core machine
-(20 runs × 5,050 evaluations × 24 training simulations). To repeat it before the evaluation, run:
+**Tuning.** Tuning is the expensive step, about one hour per controller (20 runs × 5,050 evaluations
+× 24 training simulations). To repeat it before the evaluation, run:
 
 ```
 bash run_all.sh --tune
 ```
 
-All random numbers come from fixed seeds. Re-running the scripts reproduces the stored results
-exactly on the tested software versions. The step-by-step protocol, with the expected outputs
-and checks, is [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+This moves the stored tuning results to `results/stage2/stored_tuning/` and writes new ones.
+
+**Comparing with the stored results.** Work in a copy of the repository, then run:
+
+```
+python3 -I scripts/compare_results.py <original> <copy>
+```
+
+**What to expect.** All random numbers come from fixed seeds. On the tested software versions, with the
+numerical settings that `run_all.sh` applies (OpenBLAS kernels for AVX2, one thread), the regenerated
+data, result and table files are identical to the stored ones. Other settings, processors or library
+versions change the last digits of some results. The step-by-step protocol, with the expected outputs
+and checks, is [`docs/PROTOCOL.md`](docs/PROTOCOL.md); it also gives the settings for running the
+scripts one by one.
 
 The per-trial outcomes are stored compressed, as `results/stage3/test_metrics.json.gz`, because
 of their size. `gunzip -k` restores `test_metrics.json`, which `scripts/s3_evaluate.py` also
@@ -80,6 +93,7 @@ regenerates exactly (see [`results/stage3/README.md`](results/stage3/README.md))
 |---|---|---|
 | `scripts/s1_reference_geometry.py` | Fourier fit of the reference, ground level, walking speed, swing geometry | `data/processed/`, `results/stage1/reference_geometry.json` |
 | `scripts/s1_verify.py` | Six verification tests of the model | `results/stage1/verification.json` |
+| `scripts/s1_sensors.py` | Errors and delay of the simulated sensors on the nominal swing | `results/stage1/sensors.json` |
 | `scripts/s1_figures.py` | Figures of the reference, geometry, torques and verification | `figures/stage1/` |
 | `scripts/s2_optimizer_check.py` | APO against random search on standard test functions | `results/stage2_optimizer_check.json` |
 | `scripts/s2_contact_rate.py` | How often a bump reaches the nominal foot path | `results/stage2_contact_rate.json` |
@@ -93,6 +107,7 @@ regenerates exactly (see [`results/stage3/README.md`](results/stage3/README.md))
 | `scripts/s3_tables.py` | Tables and macros of the test results, full CSV summary | `results/stage3/tables/`, `results/stage3/test_summary.csv` |
 | `scripts/s4_tables.py` | Tables and macros of stages 1 and 2 | `results/tables/` |
 | `scripts/s4_figures.py` | Design checks of the tuned LQR controllers (closed-loop poles, frozen scheduling), gain table, additional figures | `results/stage4_design_checks.json`, `results/tables/rows_gains.tex`, `results/tables/numbers_design.tex`, `figures/stage4/` |
+| `scripts/compare_results.py` | Compares regenerated results with a reference copy | report on the screen |
 
 ### Where each figure and table of the paper comes from
 
@@ -108,13 +123,17 @@ regenerates exactly (see [`results/stage3/README.md`](results/stage3/README.md))
 | Figure 11 (paired differences of the primary outcome) | `figures/stage4/fig_forest.pdf` |
 | Figure 12 (contact subgroup) | `figures/stage3/fig_contact.pdf` |
 | Figure 13 (contact impulse and contact response) | `figures/stage4/fig_contact_trial.pdf` |
-| Figure 14 (effort and heel placement without contact) | `figures/stage4/fig_secondary.pdf` |
-| Figure 15 (ablation) | `figures/stage3/fig_ablation.pdf` |
-| Figure 16 (representative trials) | `figures/stage3/fig_examples.pdf` |
+| Figure 14 (ablation) | `figures/stage3/fig_ablation.pdf` |
+| Figure 15 (representative trials) | `figures/stage3/fig_examples.pdf` |
 | Supplementary Figures S1–S3 | `figures/stage1/figS3_nominal_torque_speed.pdf`, `figures/stage1/figS4_verification.pdf`, `figures/stage2/figS6_training_catch.pdf` |
-| Tables 2 and 5, Supplementary Tables S1–S8 | `results/tables/` (written by `scripts/s4_tables.py`) |
-| Table 6 (state-feedback gains) | `results/tables/rows_gains.tex` (written by `scripts/s4_figures.py`) |
-| Tables 7–12 | `results/stage3/tables/` (written by `scripts/s3_tables.py`) |
+| Tables 2 and 6, Supplementary Tables S1–S8 | `results/tables/` (written by `scripts/s4_tables.py`) |
+| Table 7 (state-feedback gains) | `results/tables/rows_gains.tex` (written by `scripts/s4_figures.py`) |
+| Tables 8–12 | `results/stage3/tables/` (written by `scripts/s3_tables.py`) |
+
+Tables 1 and 3–5 (literature, scenario types, numerical settings and seeds, key resources) are part
+of the text. The secondary outcomes of the scenarios without contact are not shown in the paper; they
+are in `results/stage3/test_summary.csv`, and `figures/stage4/fig_secondary.pdf` and
+`results/stage3/tables/stage3_secondary_rows.tex` summarize them.
 
 Figures 1, 3 and 6 are schematic diagrams drawn in LaTeX for the manuscript. The design checks
 reported with Figures 7, 9 and 13 (closed-loop poles, frozen-scheduling stability, contact
@@ -131,7 +150,7 @@ data/raw/       digitized reference curves: time (s), angle (rad); the knee file
 data/processed/ fitted reference (Fourier coefficients) and the sampled swing trajectory
 results/        all results, by stage; results/stage2_v1 holds the parameters of the first design
 figures/        figures, by stage
-docs/           protocol, analysis plan with approval record, design history
+docs/           protocol, analysis plan with approval record, data dictionary, design history
 ```
 
 ## Results in brief
