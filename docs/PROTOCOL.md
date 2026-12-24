@@ -16,8 +16,8 @@ At each step it gives the expected output and a check.
 
 ## Materials
 
-**Hardware.** Any computer that runs Python 3.13. The study used a Linux machine with two CPU
-cores and no GPU.
+**Hardware.** Any computer that runs Python 3.13. The study used a Linux machine (Ubuntu 24.04)
+with two cores of an Intel Xeon processor at 2.1 GHz, 8 GB of memory and no GPU.
 
 **Software.**
 
@@ -27,7 +27,7 @@ cores and no GPU.
 | NumPy | 2.5.3 | RRID:SCR_008633 |
 | SciPy | 1.18.1 | RRID:SCR_008058 |
 | Matplotlib | 3.11.2 | RRID:SCR_008624 |
-| LaTeX with pdflatex | any recent distribution | — |
+| LaTeX with pdflatex | TeX Live 2023; any recent distribution works | — |
 
 LaTeX is needed only for the figures (Matplotlib `pgf` backend).
 
@@ -41,6 +41,8 @@ published curves of Bazargan-Lari et al. (2015), which are based on Ounpuu (1994
 
 **Code.** This repository: <https://github.com/drmohamedelhabib/apo-gsilqr-prosthesis-swing>.
 
+All files and their fields are described in [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md).
+
 ## Before you start
 
 1. Clone or download the repository and open a terminal in its root folder.
@@ -50,11 +52,26 @@ published curves of Bazargan-Lari et al. (2015), which are based on Ounpuu (1994
    python3 -m pip install -r requirements.txt
    ```
 
-3. Run every command from the repository root. The flag `-I` isolates Python from user site
+3. Fix the numerical settings of the linear-algebra library. `run_all.sh` does this by itself; set
+   them by hand if you run the scripts one by one:
+
+   ```
+   export OPENBLAS_CORETYPE=Haswell
+   export OPENBLAS_NUM_THREADS=1
+   ```
+
+4. Run every command from the repository root. The flag `-I` isolates Python from user site
    packages.
 
-**Overwriting.** Every script overwrites its stored outputs. To compare a fresh run with the
-stored results, work in a copy of the repository and compare the two folders afterwards (step 16).
+**Numerical settings.** NumPy and SciPy use the library OpenBLAS, which selects its kernels
+according to the processor and, by default, uses all cores. Different kernels round the last digit
+differently. The two settings above fix the kernels and the number of threads, so that repeated runs
+give identical files. They need an x86-64 processor with AVX2 instructions. Step 16 reports
+what happens without them.
+
+**Overwriting.** Every script except `s2_tune.py` overwrites its stored outputs. To compare a fresh
+run with the stored results, work in a copy of the repository and compare the two folders afterwards
+(step 16).
 
 ## Procedure
 
@@ -81,13 +98,14 @@ Checks:
 - minimum toe clearance 1.56 cm at 76.4% of the cycle;
 - peak swing torques 21.7 N·m (hip) and 9.2 N·m (knee).
 
-**Step 2. Verify the model.**
+**Step 2. Verify the model and check the simulated sensors.**
 
 ```
 python3 -I scripts/s1_verify.py
+python3 -I scripts/s1_sensors.py
 ```
 
-Output: `results/stage1/verification.json`.
+Outputs: `results/stage1/verification.json` and `results/stage1/sensors.json`.
 
 Checks:
 
@@ -95,7 +113,9 @@ Checks:
 - relative energy drift of the passive model 5.5 × 10⁻¹² at the 0.5 ms step;
 - linearization-error slopes of 2.00;
 - closed-loop step-size convergence within 5.0 × 10⁻⁴° at 0.5 ms;
-- collision test: restitution ≥ 0.9997 without damping.
+- collision test: restitution ≥ 0.9997 without damping;
+- sensors on the nominal swing: RMS angle error 0.012°, velocity estimate delayed by 6 ms with an RMS
+  error of 6.9°/s.
 
 **Step 3. Draw the stage-1 figures.**
 
@@ -155,13 +175,25 @@ Output: `results/stage2_gs_v2_checks.json`.
 Check: with equal node gains and the contact response switched off, GS-I-LQR reproduces I-LQR
 (largest metric difference about 3 × 10⁻¹¹).
 
-**Step 8 (optional; about one hour per controller on two cores). Tune the controllers with APO.**
+**Step 8 (optional; about one hour per controller). Tune the controllers with APO.**
+
+`s2_tune.py` skips a job whose result file already exists. To repeat the tuning, first move the
+stored files aside (`bash run_all.sh --tune` does this by itself):
 
 ```
-python3 -I scripts/s2_tune.py PID apo
+mkdir results/stage2/stored_tuning
+mv results/stage2/tuned_*_apo*.json results/stage2/stored_tuning/
+```
+
+Then run the jobs. Two of them can run at the same time on two cores:
+
+```
 python3 -I scripts/s2_tune.py CTC-PID apo
 python3 -I scripts/s2_tune.py I-LQR apo
 python3 -I scripts/s2_tune.py GS-I-LQR apo
+python3 -I scripts/s2_tune.py PID apo 0:10
+python3 -I scripts/s2_tune.py PID apo 10:20
+python3 -I scripts/s2_merge_parts.py PID apo 0:10 10:20
 ```
 
 Output: `results/stage2/tuned_<controller>_apo.json`.
@@ -174,14 +206,15 @@ Settings:
 
 The runs are checkpointed and can be resumed.
 
-To share one controller between two cores, run the two halves in parallel and merge them. The
-runs are independent, so the merged file equals a single job:
-
-```
-python3 -I scripts/s2_tune.py PID apo 0:10
-python3 -I scripts/s2_tune.py PID apo 10:20
-python3 -I scripts/s2_merge_parts.py PID apo 0:10 10:20
-```
+**Job sizes and rounding.** `0:10` and `10:20` are the first and the last ten of the 20 runs. The
+runs of a job are evaluated in one batch, and the size of the batch changes the last digit of some
+fitness values. The search amplifies such differences: they change which candidate is kept, and from
+there on the run follows a different path. Exact repetition therefore needs the job sizes above, which
+are those of the study, together with the numerical settings given under "Before you start". For
+example, the best CTC-PID run ends at a fitness of 2.797 × 10⁻³ in the job of 20 runs, and at
+2.848 × 10⁻³ if the same seed (9012) is run alone. Both values lie within the spread of the 20 runs.
+The evaluation (steps 9 to 15) does not depend on this, because it starts from the stored tuned
+parameters.
 
 Check: the best training fitness (× 10⁻³) is 4.474 (PID), 2.797 (CTC-PID), 2.346 (I-LQR) and
 2.277 (GS-I-LQR).
@@ -197,13 +230,14 @@ python3 -I scripts/s2_analysis.py
 Outputs:
 
 - `results/stage2/final_params.json`;
+- `results/stage2/training_conditions.json`;
 - `results/stage2/stage2_summary.json`;
 - `figures/stage2/`.
 
 Check: the SHA-256 checksum of `results/stage2/final_params.json` equals the one in
 `docs/ANALYSIS_PLAN.md` (`5385aea2…`).
 
-### Stage 3: evaluation and statistics (about 1 min)
+### Stage 3: evaluation and statistics (about 1–2 min)
 
 **Step 10. Evaluate the tuned controllers on the test sets.**
 
@@ -299,30 +333,46 @@ Checks:
 original repository:
 
 ```
-diff -r --brief <copy>/results <original>/results
-diff -r --brief <copy>/data <original>/data
+python3 -I scripts/compare_results.py <original> <copy>
 ```
 
-On the tested software versions, all data, result and table files are identical. The figure PDFs
-differ only in their embedded creation dates and render identically.
+The script compares every file in `data/` and `results/` and reports the largest relative change of
+the numbers in files that differ. `test_metrics.json` is compared with the stored
+`test_metrics.json.gz` (SHA-256 of the decompressed file: `70c2510b…`, see
+`results/stage3/README.md`).
 
-`test_metrics.json` is stored compressed, so compare the regenerated file with the decompressed
-one (SHA-256 `70c2510b…`, see `results/stage3/README.md`).
+What to expect:
+
+| Run | Result of the comparison |
+|---|---|
+| `run_all.sh` on the software versions above, after deleting every generated file | all data, result and table files identical |
+| the same on a processor without AVX-512 instructions (emulated by switching them off in NumPy) | all tables identical; test results equal to within 2 parts in 10¹⁰ |
+| scripts run without the two OpenBLAS settings | one printed digit changes: the upper confidence limit of the difference GS-I-LQR − I-LQR in the impact scenario is −0.000813° instead of −0.000814° |
+
+The figure PDFs differ only in their embedded creation dates and render identically.
 
 ### Shortcut
 
-`bash run_all.sh` runs steps 1–7 and 9–15 in about 2–3 minutes on two cores.
-`bash run_all.sh --tune` includes step 8.
+`bash run_all.sh` runs steps 1–7 and 9–15 in about 3 minutes on two cores.
+`bash run_all.sh --tune` includes step 8 and takes about four hours.
 
 ## Notes
 
 - **Seeds.**
-  - Training conditions: seed 12345 (plus 101 × the index of the scenario type).
-  - Test conditions: seeds 2026·1000 + 17 × (index + 1).
-  - Tuning runs: 9001–9020.
+  - Cross-validation folds of the reference fit: 0.
+  - Model verification: 20261220. Sensor check: 1.
+  - APO check on test functions: 1000–1029.
   - Contact-rate check: 777.
-  - Bootstrap: seeds 1234 + index of the controller, and 4321 for the ablations (`scripts/s3_stats.py`).
-- **Frozen files.** The analysis plan and the checksums of the frozen files are in
-  `docs/ANALYSIS_PLAN.md`; the design history is in `docs/DESIGN_HISTORY.md`.
+  - Training conditions: 12345 + 101 × index of the scenario type (0 to 4).
+  - Tuning runs: 9001–9020.
+  - Resolution of the fitness: 7.
+  - Test conditions: 2026·1000 + 17 × (index + 1).
+  - Sensor noise: one seed per condition, stored with the condition.
+  - Bootstrap: 1234 + index of the controller (0 to 3), and 4321 for the ablations
+    (`scripts/s3_stats.py`).
+- **Random number generators.** NumPy `default_rng` (PCG64) for everything except the bootstrap, which
+  passes its seed to the `random_state` argument of `scipy.stats.bootstrap`.
+- **Frozen files.** `docs/ANALYSIS_PLAN.md` contains the analysis plan and the checksums of the
+  frozen files; `docs/DESIGN_HISTORY.md` contains the design history.
 - **Other software versions.** Other versions of NumPy or SciPy may change the last digits of
   some results through floating-point differences, but should not change any conclusion.
