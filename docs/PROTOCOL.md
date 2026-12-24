@@ -40,7 +40,8 @@ which are based on Ounpuu (1994).
 | `data/raw/hip_digitized.csv` | 125 points: time (s), hip angle (rad) |
 | `data/raw/knee_digitized.csv` | 132 points: time (s), shank angle from the vertical (rad) |
 
-**Code.** This repository: <https://github.com/drmohamedelhabib/apo-gsilqr-prosthesis-swing>.
+**Code.** This repository: <https://github.com/drmohamedelhabib/apo-gsilqr-prosthesis-swing>. Version 1.2.0
+is archived at <https://doi.org/10.5281/zenodo.25615137>.
 
 All files and their fields are described in [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md).
 
