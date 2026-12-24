@@ -3,7 +3,8 @@ message: "If you use this code or data, please cite the paper and this repositor
 title: "APO-tuned contact-aware gain-scheduled integral LQR for swing-phase control of a powered hip-knee prosthesis: code, data and results"
 type: software
 version: 1.2.0
-date-released: 2026-12-24
+doi: 10.5281/zenodo.25615137
+date-released: 2026-12-25
 license: MIT
 repository-code: "https://github.com/drmohamedelhabib/apo-gsilqr-prosthesis-swing"
 keywords:

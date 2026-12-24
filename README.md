@@ -177,7 +177,9 @@ that source when you reuse them.
 
 ## Citation
 
-Please cite the paper and this repository; `CITATION.cff` gives the metadata.
+Please cite the paper and the archived version of this repository; `CITATION.cff` gives the metadata.
+
+- Code, data, results and protocol, version 1.2.0: <https://doi.org/10.5281/zenodo.25615137>
 
 ## Contact
 

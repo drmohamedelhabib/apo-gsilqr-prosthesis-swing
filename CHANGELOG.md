@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (24 December 2026)
+## 1.2.0 (25 December 2026)
 
 No result has changed. This version closes gaps that appeared when the analysis was rebuilt from the raw
 data and the stored tuning results.
@@ -24,6 +24,8 @@ data and the stored tuning results.
 - Typing error corrected in the parameter table (`results/tables/rows_params.tex`).
 - The complete tuning was repeated: all 80 runs returned the stored parameters and fitness histories
   exactly (`docs/PROTOCOL.md`, step 16).
+- Permanent record of the code, data, results and protocol on Zenodo:
+  <https://doi.org/10.5281/zenodo.25615137>.
 - Walking speed printed with three decimals (0.846 m/s) in `results/tables/numbers_stage1.tex`; the
   simulations always used the unrounded value.
 
