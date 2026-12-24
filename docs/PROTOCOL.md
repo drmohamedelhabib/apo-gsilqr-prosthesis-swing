@@ -345,7 +345,7 @@ What to expect:
 
 | Run | Result of the comparison |
 |---|---|
-| `run_all.sh` on the software versions above, after deleting every generated file | all data, result and table files identical |
+| `run_all.sh` on the software versions above, in a copy that holds only the code, the raw data and the stored tuning results | all data, result and table files identical |
 | the same on a processor without AVX-512 instructions (emulated by switching them off in NumPy) | all tables identical; test results equal to within 2 parts in 10¹⁰ |
 | scripts run without the two OpenBLAS settings | one printed digit changes: the upper confidence limit of the difference GS-I-LQR − I-LQR in the impact scenario is −0.000813° instead of −0.000814° |
 
